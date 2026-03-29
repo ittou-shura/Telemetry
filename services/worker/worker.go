@@ -1,4 +1,4 @@
-package main
+package worker
 
 import (
 	"fmt"
@@ -8,7 +8,7 @@ import (
 	"telemetry-system/pkg/queue"
 )
 
-func startWorker(id int, q queue.Queue) {
+func StartWorker(id int, q queue.Queue) {
 	log.Printf("Worker %d started\n", id)
 
 	for {

@@ -1,4 +1,4 @@
-package main
+package ingestion
 
 import (
 	"encoding/json"
@@ -12,7 +12,7 @@ import (
 )
 
 type Handler struct {
-	q queue.Queue
+	Q queue.Queue
 }
 
 var upgrader = websocket.Upgrader{
@@ -21,7 +21,7 @@ var upgrader = websocket.Upgrader{
 	},
 }
 
-func (h *Handler) handleWS(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) HandleWS(w http.ResponseWriter, r *http.Request) {
 	conn, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {
 		log.Println("upgrade error:", err)
@@ -44,7 +44,7 @@ func (h *Handler) handleWS(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 
-		err = h.q.Publish(m)
+		err = h.Q.Publish(m)
 		if err != nil {
 			log.Println("queue error:", err)
 		}
