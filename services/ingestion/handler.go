@@ -28,7 +28,7 @@ func (h *Handler) HandleWS(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	log.Println("New connection")
+	log.Printf("New connection from %s\n", r.RemoteAddr)
 
 	for {
 		_, msg, err := conn.ReadMessage()
@@ -39,7 +39,7 @@ func (h *Handler) HandleWS(w http.ResponseWriter, r *http.Request) {
 
 		var m models.Metric
 		err = json.Unmarshal(msg, &m)
-		if err != nil {
+		if err := m.Validate(); err != nil {
 			log.Println("invalid JSON:", err)
 			continue
 		}
@@ -48,5 +48,6 @@ func (h *Handler) HandleWS(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			log.Println("queue error:", err)
 		}
+		log.Printf("Received metric from %s\n", m.DeviceID)
 	}
 }

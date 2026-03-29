@@ -1,7 +1,6 @@
 package worker
 
 import (
-	"fmt"
 	"log"
 
 	"telemetry-system/pkg/models"
@@ -23,7 +22,7 @@ func StartWorker(id int, q queue.Queue) {
 }
 
 func processMetric(workerID int, m models.Metric) {
-	fmt.Printf("[Worker %d] Processing device: %s | CPU: %.2f\n",
+	log.Printf("[Worker %d] device=%s cpu=%.2f\n",
 		workerID,
 		m.DeviceID,
 		m.Metrics["cpu"],
