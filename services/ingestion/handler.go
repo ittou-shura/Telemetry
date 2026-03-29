@@ -1,0 +1,52 @@
+package main
+
+import (
+	"encoding/json"
+	"log"
+	"net/http"
+
+	"telemetry-system/pkg/models"
+	"telemetry-system/pkg/queue"
+
+	"github.com/gorilla/websocket"
+)
+
+type Handler struct {
+	q queue.Queue
+}
+
+var upgrader = websocket.Upgrader{
+	CheckOrigin: func(r *http.Request) bool {
+		return true
+	},
+}
+
+func (h *Handler) handleWS(w http.ResponseWriter, r *http.Request) {
+	conn, err := upgrader.Upgrade(w, r, nil)
+	if err != nil {
+		log.Println("upgrade error:", err)
+		return
+	}
+
+	log.Println("New connection")
+
+	for {
+		_, msg, err := conn.ReadMessage()
+		if err != nil {
+			log.Println("read error:", err)
+			return
+		}
+
+		var m models.Metric
+		err = json.Unmarshal(msg, &m)
+		if err != nil {
+			log.Println("invalid JSON:", err)
+			continue
+		}
+
+		err = h.q.Publish(m)
+		if err != nil {
+			log.Println("queue error:", err)
+		}
+	}
+}
