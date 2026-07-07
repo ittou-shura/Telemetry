@@ -1,0 +1,8 @@
+2026/03/29 19:12:46 Worker 1 started
+2026/03/29 19:12:46 Server running on :8080
+2026/03/29 19:12:46 Worker 3 started
+2026/03/29 19:12:46 Worker 2 started
+2026/03/29 19:13:14 New connection from 127.0.0.1:55540
+2026/03/29 19:13:14 Received metric from mobile_1
+2026/03/29 19:13:14 [Worker 1] device=mobile_1 cpu=88.00
+2026/03/29 19:14:34 read error: websocket: close 1001 (going away)

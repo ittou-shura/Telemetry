@@ -1,0 +1,90 @@
+version: '3.8'
+
+services:
+
+  redpanda:
+    image: redpandadata/redpanda
+    command: >
+      redpanda start
+      --set redpanda.auto_create_topics_enabled=false
+      --overprovisioned
+      --smp 1
+      --memory 512M
+      --reserve-memory 0M
+      --node-id 0
+      --check=false
+      --kafka-addr PLAINTEXT://0.0.0.0:9092
+      --advertise-kafka-addr PLAINTEXT://redpanda:9092
+    ports:
+      - "9092:9092"
+
+  redis:
+    image: redis
+    ports:
+      - "6379:6379"
+
+  ingestion:
+    build:
+      context: .
+      dockerfile: docker/ingestion.Dockerfile
+    ports:
+      - "8085:8085"
+    depends_on:
+      - redpanda
+      - kafka-init
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/worker.Dockerfile
+    depends_on:
+      - redpanda
+      - kafka-init
+
+  aggregator:
+    build:
+      context: .
+      dockerfile: docker/aggregator.Dockerfile
+    depends_on:
+      - redpanda
+      - redis
+      - kafka-init
+
+  prometheus:
+    image: prom/prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: grafana/grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana 
+    depends_on:
+      - prometheus
+
+  kafka-init:
+    image: redpandadata/redpanda
+    depends_on:
+      - redpanda
+    entrypoint: >
+      bash -c "
+      echo 'Waiting for Redpanda...';
+
+      until rpk topic list --brokers redpanda:9092 >/dev/null 2>&1; do
+        echo 'Kafka not ready yet... retrying';
+        sleep 2;
+      done;
+
+      echo 'Kafka ready! Creating topics...';
+
+      rpk topic create raw-metrics --partitions 4 --brokers redpanda:9092|| true;
+      rpk topic create processed-metrics --partitions 4 --brokers redpanda:9092|| true;
+
+      echo 'Topics created!';
+      "
+volumes:
+  grafana_data:

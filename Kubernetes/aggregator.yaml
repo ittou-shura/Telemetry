@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aggregator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aggregator
+  template:
+    metadata:
+      labels:
+        app: aggregator
+    spec:
+      containers:
+      - name: aggregator
+        image: aggregator:latest
+        imagePullPolicy: Never
+        env:
+        - name: KAFKA_BROKER
+          value: "redpanda-0.redpanda:9093"
+        - name: REDIS_ADDR
+          value: "redis-master:6379"

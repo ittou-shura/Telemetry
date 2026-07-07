@@ -1,0 +1,15 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: 'ingestion'
+    static_configs:
+      - targets: ['ingestion:8085']
+
+  - job_name: 'worker'
+    static_configs:
+      - targets: ['worker:8081']
+
+  - job_name: 'aggregator'
+    static_configs:
+      - targets: ['aggregator:8082']
